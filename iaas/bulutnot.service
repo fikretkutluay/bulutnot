@@ -1,0 +1,18 @@
+[Unit]
+Description=BulutNot Flask uygulamasi (Gunicorn)
+After=network.target data.mount
+RequiresMountsFor=/data
+
+[Service]
+User=bulutnot
+Group=bulutnot
+WorkingDirectory=/opt/bulutnot/app
+Environment=DATA_DIR=/data/bulutnot
+Environment="PLATFORM_ADI=IaaS - Azure sanal sunucu"
+# 1 vCPU icin 2 isci yeterli (formul: 2 x cekirdek + 1, bellek 1 GiB oldugu icin dusuk tutuldu)
+ExecStart=/opt/bulutnot/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8000 --access-logfile - app:app
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

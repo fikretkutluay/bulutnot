@@ -1,0 +1,17 @@
+# Render Blueprint: depo köküne konur, Render bu dosyayı okuyup servisi kendisi kurar.
+services:
+  - type: web
+    name: bulutnot
+    runtime: python
+    plan: free
+    rootDir: app
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 2 --bind 0.0.0.0:$PORT
+    healthCheckPath: /api/saglik
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: PLATFORM_ADI
+        value: "PaaS - Render"
+      - key: DATA_DIR
+        value: /tmp/bulutnot

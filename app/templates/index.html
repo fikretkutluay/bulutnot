@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BulutNot · Ders Notu Paylaşımı</title>
+  <style>
+    :root { --ana:#0B5563; --acik:#E6F2F3; --vurgu:#F2A541; --metin:#1D2B2F; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; color:var(--metin); background:#F7FAFA; }
+    header { background:var(--ana); color:#fff; padding:20px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+    header h1 { margin:0; font-size:24px; }
+    .rozet { background:var(--vurgu); color:#1D2B2F; padding:4px 12px; border-radius:999px; font-size:13px; font-weight:600; }
+    main { max-width:960px; margin:24px auto; padding:0 16px; display:grid; grid-template-columns: 320px 1fr; gap:24px; }
+    @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+    .kart { background:#fff; border-radius:12px; padding:18px; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+    label { display:block; font-size:13px; font-weight:600; margin:10px 0 4px; }
+    input, textarea { width:100%; padding:9px 10px; border:1px solid #C9D6D8; border-radius:8px; font:inherit; }
+    textarea { min-height:120px; resize:vertical; }
+    button { margin-top:12px; background:var(--ana); color:#fff; border:0; padding:10px 16px; border-radius:8px; font-weight:600; cursor:pointer; }
+    .filtre a { display:inline-block; margin:0 6px 6px 0; padding:4px 10px; border-radius:999px; background:var(--acik); color:var(--ana); text-decoration:none; font-size:13px; }
+    .filtre a.secili { background:var(--ana); color:#fff; }
+    .not { border-bottom:1px solid #E3ECED; padding:12px 0; }
+    .not:last-child { border-bottom:0; }
+    .not h3 { margin:0 0 4px; font-size:17px; }
+    .meta { font-size:12px; color:#5B6B6F; }
+    .not p { white-space:pre-wrap; margin:8px 0; }
+    .sil { background:none; color:#B3261E; padding:0; margin:0; font-size:12px; }
+    footer { text-align:center; font-size:12px; color:#5B6B6F; margin:24px 0; }
+    code { background:var(--acik); padding:1px 5px; border-radius:4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>☁️ BulutNot</h1>
+    <span class="rozet">Çalıştığı ortam: {{ platform_adi }}</span>
+  </header>
+  <main>
+    <section class="kart">
+      <h2 style="margin-top:0;font-size:18px">Yeni not ekle</h2>
+      <form method="post" action="{{ url_for('form_ekle') }}">
+        <label for="ders">Ders kodu</label>
+        <input id="ders" name="ders" placeholder="YMH437" required maxlength="60">
+        <label for="baslik">Başlık</label>
+        <input id="baslik" name="baslik" placeholder="IaaS ve PaaS farkı" required maxlength="120">
+        <label for="icerik">Not</label>
+        <textarea id="icerik" name="icerik" required maxlength="5000"></textarea>
+        <button type="submit">Kaydet</button>
+      </form>
+    </section>
+    <section class="kart">
+      <h2 style="margin-top:0;font-size:18px">Notlar</h2>
+      <div class="filtre">
+        <a href="{{ url_for('anasayfa') }}" class="{{ '' if secili else 'secili' }}">Tümü</a>
+        {% for d in dersler %}
+          <a href="{{ url_for('anasayfa', ders=d) }}" class="{{ 'secili' if d == secili else '' }}">{{ d }}</a>
+        {% endfor %}
+      </div>
+      {% for n in notlar %}
+        <article class="not">
+          <h3>{{ n.baslik }}</h3>
+          <div class="meta">{{ n.ders }} · {{ n.olusturma.replace('T', ' ')[:16] }} UTC · #{{ n.id }}</div>
+          <p>{{ n.icerik }}</p>
+          <form method="post" action="{{ url_for('form_sil', not_id=n.id) }}">
+            <button class="sil" type="submit">Sil</button>
+          </form>
+        </article>
+      {% else %}
+        <p class="meta">Henüz not yok. Soldaki formdan ilk notu ekleyin.</p>
+      {% endfor %}
+    </section>
+  </main>
+  <footer>YMH437 Bulut Bilişim Dönem Projesi · API: <code>/api/notlar</code> · Sağlık: <code>/api/saglik</code></footer>
+</body>
+</html>
